@@ -27,14 +27,18 @@
 
 #include <chrono>
 #include <functional>
+#include <system_error>
+
+#include "globals.h"
 
 namespace exe4cpp
 {
 
-typedef std::function<void()> action_t;
+using action_t = std::function<void()>;
 
-typedef std::chrono::steady_clock::duration duration_t;
-typedef std::chrono::steady_clock::time_point steady_time_t;
+using duration_t = std::chrono::system_clock::duration;
+using steady_time_t = std::chrono::system_clock::time_point;
+using cb_with_error_code = std::function<void(std::error_code)>;
 
 }
 

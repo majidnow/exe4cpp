@@ -27,8 +27,10 @@
 
 #include "exe4cpp/IExecutor.h"
 #include "exe4cpp/asio/AsioTimer.h"
+//#include <functional>
 
-#include "asio.hpp"
+
+//#include "asio.hpp"
 
 namespace exe4cpp
 {
@@ -45,16 +47,22 @@ class BasicExecutor final :
     public std::enable_shared_from_this<BasicExecutor>
 {
 public:
-    BasicExecutor(const std::shared_ptr<asio::io_service>& io_service) : io_service{io_service}
+//    BasicExecutor(const std::shared_ptr<asio::io_service>& io_service) : io_service{io_service}
+//    {}
+    BasicExecutor()
     {}
 
     // Uncopyable
     BasicExecutor(const BasicExecutor&) = delete;
     BasicExecutor& operator=(const BasicExecutor&) = delete;
 
-    static std::shared_ptr<BasicExecutor> create(const std::shared_ptr<asio::io_service>& io_service)
+//    static std::shared_ptr<BasicExecutor> create(const std::shared_ptr<asio::io_service>& io_service)
+//    {
+//        return std::make_shared<BasicExecutor>(io_service);
+//    }
+    static std::shared_ptr<BasicExecutor> create()
     {
-        return std::make_shared<BasicExecutor>(io_service);
+        return std::make_shared<BasicExecutor>();
     }
 
     // ---- Implement IExecutor -----
@@ -66,7 +74,8 @@ public:
 
     virtual Timer start(const steady_time_t& expiration, const action_t& action) override
     {
-        const auto timer = AsioTimer::create(this->io_service);
+//        const auto timer = AsioTimer::create(this->io_service);
+        const auto timer = AsioTimer::create();
 
         timer->impl.expires_at(expiration);
 
@@ -86,7 +95,7 @@ public:
 
     virtual void post(const action_t& action) override
     {
-        this->io_service->post(action);
+//        this->io_service->post(action);
     }
 
     virtual steady_time_t get_time() override
@@ -95,14 +104,14 @@ public:
     }
 
     // lots of ASIO components must be initialized with a reference to the io_service
-    inline std::shared_ptr<asio::io_service> get_service()
-    {
-        return io_service;
-    }
+//    inline std::shared_ptr<asio::io_service> get_service()
+//    {
+//        return io_service;
+//    }
 
 private:
     // we hold a shared_ptr to the io_service so that it cannot dissapear while the executor is still around
-    const std::shared_ptr<asio::io_service> io_service;
+//    const std::shared_ptr<asio::io_service> io_service;
 };
 
 }

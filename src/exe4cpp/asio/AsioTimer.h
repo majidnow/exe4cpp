@@ -24,7 +24,9 @@
  */
 #include "exe4cpp/ITimer.h"
 
-#include "asio.hpp"
+//#include "asio.hpp"
+
+#include <system_error>
 
 namespace exe4cpp
 {
@@ -35,24 +37,29 @@ class AsioTimer final : public exe4cpp::ITimer
     friend class StrandExecutor;
 
 public:
-    AsioTimer(const std::shared_ptr<asio::io_service>& io_service) :
-        io_service{io_service},
-        impl{*io_service}
-    {}
+//    AsioTimer(const std::shared_ptr<asio::io_service>& io_service) :
+//        io_service{io_service},
+//        impl{*io_service}
+//    {}
+    AsioTimer() {}
 
     // Uncopyable
     AsioTimer(const AsioTimer&) = delete;
     AsioTimer& operator=(const AsioTimer&) = delete;
 
-    static std::shared_ptr<AsioTimer> create(const std::shared_ptr<asio::io_service>& io_service)
+//    static std::shared_ptr<AsioTimer> create(const std::shared_ptr<asio::io_service>& io_service)
+//    {
+//        return std::make_shared<AsioTimer>(io_service);
+//    }
+    static std::shared_ptr<AsioTimer> create()
     {
-        return std::make_shared<AsioTimer>(io_service);
+        return std::make_shared<AsioTimer>();
     }
 
     virtual void cancel() override
     {
-        std::error_code ec;
-        impl.cancel(ec);
+//        std::error_code ec;
+//        impl.cancel(ec);
     }
 
     virtual steady_time_t expires_at() override
@@ -61,8 +68,26 @@ public:
     }
 
 private:
-    const std::shared_ptr<asio::io_service> io_service;
-    asio::basic_waitable_timer<std::chrono::steady_clock> impl;
+//    const std::shared_ptr<asio::io_service> io_service;
+//    asio::basic_waitable_timer<std::chrono::steady_clock> impl;
+    struct {
+    	steady_time_t expires_at()
+    	{
+            return std::chrono::system_clock::now();
+    	}
+    	steady_time_t expires_at(const steady_time_t expiration)
+    	{
+            return std::chrono::system_clock::now();
+    	}
+    	void async_wait(cb_with_error_code cb)
+    	{
+
+    	}
+    	void cancel(const std::error_code ec)
+    	{
+
+    	}
+    }impl;
 };
 
 }
