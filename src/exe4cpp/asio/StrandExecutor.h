@@ -26,11 +26,6 @@
 #define EXE4CPP_ASIO_STRANDEXECUTOR_H
 
 #include "exe4cpp/IExecutor.h"
-#include "exe4cpp/asio/AsioTimer.h"
-
-//#include "asio.hpp"
-
-#include "Executor.h"
 
 namespace exe4cpp
 {
@@ -42,23 +37,14 @@ namespace exe4cpp
 * Shutdown life-cycle guarantees are provided by using std::shared_ptr
 *
 */
-class StrandExecutor final :
-	public Executor,
+class StrandExecutor : public IExecutor,
     public std::enable_shared_from_this<StrandExecutor>
 {
 
 public:
 
-//    StrandExecutor(const std::shared_ptr<asio::io_service>& io_service) :
-//        io_service{io_service},
-//        strand{*io_service}
-//    {}
     StrandExecutor(){}
 
-//    static std::shared_ptr<StrandExecutor> create(const std::shared_ptr<asio::io_service>& io_service)
-//    {
-//        return std::make_shared<StrandExecutor>(io_service);
-//    }
     static std::shared_ptr<StrandExecutor> create()
     {
         return std::make_shared<StrandExecutor>();
@@ -66,72 +52,24 @@ public:
 
     // ---- Implement IExecutor -----
 
-//    virtual Timer start(const duration_t& duration, const action_t& action) override
-//    {
-//        return this->start(get_time() + duration, action);
-//    }
-//
-//    virtual Timer start(const steady_time_t& expiration, const action_t& action) override
-//    {
-////        const auto timer = AsioTimer::create(this->io_service);
-//        const auto timer = AsioTimer::create();
-//
-//        timer->impl.expires_at(expiration);
-//
-//        // neither this executor nor the timer can be deleted while the timer is still active
-//        auto callback = [timer, action, self = shared_from_this()](const std::error_code & ec)
-//        {
-//            if (!ec)   // an error indicate timer was canceled
-//            {
-//                action();
-//            }
-//        };
-//
-//        timer->impl.async_wait(strand.wrap(callback));
-//
-//        return Timer(timer);
-//    }
-//
-//    virtual void post(const action_t& action) override
-//    {
-//        auto callback = [action, self = shared_from_this()]()
-//        {
-//            action();
-//        };
-//
-//        strand.post(callback);
-//    }
-//
-//    virtual steady_time_t get_time() override
-//    {
-//        return std::chrono::steady_clock::now();
-//    }
+    virtual Timer start(const duration_t& duration, const action_t& action) override
+    {
+    	return Timer();
+    }
 
-//    inline std::shared_ptr<asio::io_service> get_service()
-//    {
-//        return io_service;
-//    }
+    virtual Timer start(const steady_time_t& expiration, const action_t& action) override
+    {
+        return Timer();
+    }
 
-//    template <typename handler_t>
-//    asio::detail::wrapped_handler<asio::strand, handler_t, asio::detail::is_continuation_if_running> wrap(const handler_t& handler)
-//    {
-//        return strand.wrap(handler);
-//    }
+    virtual void post(const action_t& action) override
+    {
+    }
 
-private:
-    // we hold a shared_ptr to the io_service so that it cannot dissapear while the strand is still executing
-//    const std::shared_ptr<asio::io_service> io_service;
-//    asio::strand strand;
-//    struct {
-//    	void post(action_t cb)
-//    	{
-//
-//    	}
-//    	cb_with_error_code wrap(cb_with_error_code cb)
-//    	{
-//    		return cb;
-//    	}
-//    }strand;
+    virtual steady_time_t get_time() override
+    {
+        return std::chrono::system_clock::now();
+    }
 };
 
 }
