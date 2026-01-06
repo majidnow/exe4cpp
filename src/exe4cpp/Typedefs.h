@@ -36,8 +36,10 @@ namespace exe4cpp
 
 using action_t = std::function<void()>;
 
-using duration_t = std::chrono::system_clock::duration;
-using steady_time_t = std::chrono::system_clock::time_point;
+using c_mil_s = std::chrono::milliseconds;
+using def_clock_t = std::chrono::steady_clock;
+using duration_t = def_clock_t::duration;
+using steady_time_t = def_clock_t::time_point;
 using cb_with_error_code = std::function<void(std::error_code)>;
 
 }

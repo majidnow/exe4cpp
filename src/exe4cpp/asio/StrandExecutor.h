@@ -68,7 +68,7 @@ public:
 
     virtual steady_time_t get_time() override
     {
-        return std::chrono::system_clock::now();
+        return def_clock_t::now();
     }
 };
 
